@@ -237,6 +237,9 @@ body.in-place .title-block h1{ font-size:clamp(22px,3.2vw,30px); }
   width:70px; font-family:'JetBrains Mono',monospace; font-size:13px; padding:4px 6px;
   border:1px solid var(--card-border); border-radius:4px; text-align:right;
 }
+.panel-head .target-edit input[type=date]{ width:145px; text-align:left; }
+.deadline-note{ display:block; font-size:11px; color:var(--ink-soft); margin-top:3px; }
+.deadline-note.overdue{ color:var(--danger); font-weight:700; }
 .delete-book{ background:none; border:none; color:var(--danger); font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
 .pause-book{ background:none; border:none; color:var(--brass); font-size:12px; cursor:pointer; text-decoration:underline; padding:0; }
 .pause-book.is-paused{ color:var(--ledger-green); }
@@ -1225,6 +1228,26 @@ body:has(.app-shell.mode-island) .adventurer-fab{ display:inline-flex; }
 .main-content{ min-width:0; }
 .hidden{ display:none !important; }
 
+/* ---------- 魔方小站與複習島鏈 ---------- */
+.shared-panel{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px;}
+.shared-subtitle{color:var(--ink-soft);font-size:13px;margin:5px 0 16px;line-height:1.5;}
+.cube-scramble{font:600 20px/1.7 'JetBrains Mono',monospace;letter-spacing:.02em;background:#f7f5ed;border:1px dashed var(--card-border);border-radius:8px;padding:16px;margin:12px 0;word-spacing:4px;}
+.cube-timer{display:flex;align-items:center;justify-content:center;min-height:170px;border-radius:12px;background:var(--ledger-green-soft);font:700 clamp(50px,12vw,82px) 'JetBrains Mono',monospace;color:var(--ink);user-select:none;}
+.cube-timer.inspect{background:var(--brass-soft);color:#72530f}.cube-timer.overdue{background:#f7e3e0;color:var(--danger)}
+.cube-actions,.cube-toolbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.cube-actions button,.cube-toolbar button,.shared-form button{border:0;border-radius:6px;padding:11px 18px;background:var(--ledger-green);color:#fff;font:600 14px 'Inter',sans-serif;cursor:pointer}
+.cube-toolbar select,.shared-form input,.shared-form select,.shared-form textarea{font:14px 'Inter',sans-serif;padding:9px 10px;border:1px solid var(--card-border);border-radius:5px;background:#fff;color:var(--ink)}
+.cube-help{text-align:center;color:var(--ink-soft);font-size:12px;margin-top:10px}
+.shared-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.shared-form .wide{grid-column:1/-1}.shared-form label{display:flex;flex-direction:column;gap:5px;color:var(--ink-soft);font-size:12px}
+.resource-list,.leaderboard-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.resource-row,.leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;background:#fff;border:1px solid var(--card-border);border-radius:7px}
+.resource-row .meta,.leaderboard-row .meta{min-width:0}.resource-row .meta b,.leaderboard-row .meta b{display:block}.resource-row small,.leaderboard-row small{color:var(--ink-soft)}
+.resource-row a,.resource-row button{color:var(--ledger-green);font-weight:600;white-space:nowrap}.resource-row button{border:0;background:none;text-decoration:underline;cursor:pointer}
+.leaderboard-row .rank{font:700 14px 'JetBrains Mono',monospace;color:var(--brass);min-width:34px}
+.shared-empty{padding:22px;text-align:center;color:var(--ink-soft);background:var(--ledger-green-soft);border-radius:7px}
+@media(max-width:560px){.shared-panel{padding:17px 14px}.shared-form{grid-template-columns:1fr}.shared-form .wide{grid-column:auto}.cube-scramble{font-size:16px}.resource-row{align-items:flex-start}}
+
 /* ---------- 錯題本／複習 共用元件 ---------- */
 .section-head{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
 .section-head h2{ font-family:'Fraunces',serif; font-size:22px; font-weight:600; margin:0; }
@@ -1998,30 +2021,64 @@ body.in-place .pet-fab{ display:inline-flex; bottom:80px; }
 .summary-card .score{ font-family:'JetBrains Mono',monospace; font-size:42px; font-weight:700; margin:8px 0; }
 .summary-card .score span{ color:var(--brass); }
 
-/* 考卷驛站 */
-.exam-card{
-  background:#FCFAF5; border:1px solid rgba(139,107,74,.22);
-  border-radius:12px; padding:14px 16px; margin-bottom:10px;
-  border-left:4px solid #8B6B4A;
+
+.pet-tabs{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; margin:10px 0 8px; }
+.pet-tabs button{
+  font-size:12px; padding:6px 10px; border-radius:999px; cursor:pointer;
+  border:1px solid rgba(42,123,107,.28); background:#fff; color:#1E5A4A;
+  font-family:'Fraunces',serif;
 }
-.exam-card .exam-title{
-  font-family:'Fraunces',serif; font-size:16px; color:#3A2A1A; margin:0 0 6px;
+.pet-tabs button.active{
+  background:linear-gradient(180deg,#2A9B6B,#1E7A54); color:#fff; border:none;
 }
-.exam-card .exam-meta{
-  font-size:12.5px; color:#6B5A48; display:flex; flex-wrap:wrap; gap:6px 12px;
+.pet-inv-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0; }
+.pet-inv-item{
+  background:rgba(255,255,255,.85); border:1px solid rgba(42,123,107,.2);
+  border-radius:10px; padding:10px 8px; text-align:center; font-size:12px;
 }
-.exam-card .exam-meta span{
-  background:rgba(139,107,74,.1); border-radius:999px; padding:2px 8px;
+.pet-inv-item .ii{ font-size:22px; line-height:1.2; }
+.pet-inv-item .in{ font-family:'Fraunces',serif; font-size:13px; margin:2px 0; }
+.pet-inv-item .ic{ color:#5A7A72; font-family:'JetBrains Mono',monospace; font-size:11px; }
+.pet-inv-item button{
+  margin-top:6px; font-size:11px; padding:4px 10px; border-radius:999px;
+  border:1px solid rgba(42,123,107,.3); background:#F0FAF6; cursor:pointer;
 }
-.exam-card .exam-score{
-  font-family:'JetBrains Mono',monospace; font-size:18px; font-weight:700;
-  color:#8B6B4A; margin-top:8px;
+.pet-inv-item button:disabled{ opacity:.4; cursor:not-allowed; }
+.pet-skill-row{
+  display:flex; align-items:center; gap:8px; margin:6px 0; font-size:12.5px;
 }
-.exam-form .row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.exam-form .row3{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
-@media (max-width:640px){
-  .exam-form .row2, .exam-form .row3{ grid-template-columns:1fr; }
+.pet-skill-row .sk-name{ width:72px; color:#3A5A52; }
+.pet-skill-row .sk-val{
+  font-family:'JetBrains Mono',monospace; width:28px; text-align:center;
 }
+.pet-skill-row button{
+  width:28px; height:28px; border-radius:8px; border:1px solid rgba(42,123,107,.3);
+  background:#fff; cursor:pointer; font-weight:700;
+}
+.pet-skill-row button:disabled{ opacity:.35; cursor:not-allowed; }
+
+.pet-house-preview{
+  border-radius:14px; padding:16px 12px; margin:8px 0 12px;
+  text-align:center; border:1px solid rgba(42,123,107,.2);
+  min-height:100px;
+}
+.pet-house-preview.dark{ color:#F5E6C8; }
+.pet-house-preview .ph-emoji{ font-size:48px; line-height:1.2; }
+.pet-theme-row, .pet-dex-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0;
+}
+.pet-theme-card, .pet-dex-card{
+  border-radius:10px; border:1.5px solid rgba(42,123,107,.2);
+  background:rgba(255,255,255,.85); padding:10px 8px; text-align:center;
+  font-size:12px; cursor:pointer;
+}
+.pet-theme-card.active, .pet-dex-card.active{
+  border-color:#2A9B6B; box-shadow:0 0 0 2px rgba(42,155,107,.25);
+}
+.pet-dex-card.locked{ opacity:.55; cursor:default; }
+.pet-dex-card .de{ font-size:28px; }
+.pet-dex-card .dn{ font-family:'Fraunces',serif; font-size:13px; }
+.pet-dex-card .dd{ font-size:11px; color:#6A8A82; margin-top:2px; }
 </style>
 </head>
 <body>
@@ -2161,7 +2218,7 @@ body.in-place .pet-fab{ display:inline-flex; bottom:80px; }
       <h1 class="island-home-title">🏝️ 複習島嶼</h1>
       <div class="island-map-stage">
         <img class="island-map-img" src="island-map.jpg" alt="複習島嶼地圖" draggable="false">
-        <!-- 熱點位置依地圖大致區域：火山=試煉、湖邊=圖書館、椰林=單字、沙灘=時光、工坊=左下、鐘樓=中央偏右 -->
+        <!-- 島上熱點：學習、分享與挑戰 -->
         <button type="button" class="island-spot" data-section="review" style="--nav-color:#D4A017; left:48%; top:28%;">
           <span class="spot-icon-bg">🗼</span>
           <span class="spot-label-bg"><span class="spot-label">火山試煉塔</span><span class="spot-sub">複習</span></span>
@@ -2174,21 +2231,17 @@ body.in-place .pet-fab{ display:inline-flex; bottom:80px; }
           <span class="spot-icon-bg">🛠️</span>
           <span class="spot-label-bg"><span class="spot-label">錯題鍛造屋</span><span class="spot-sub">錯題本</span></span>
         </button>
-        <button type="button" class="island-spot" data-section="study" style="--nav-color:#3A6B8A; left:55%; top:52%;">
-          <span class="spot-icon-bg">🕰️</span>
-          <span class="spot-label-bg"><span class="spot-label">靜心燈塔</span><span class="spot-sub">讀書時間</span></span>
-        </button>
         <button type="button" class="island-spot" data-section="vocab" style="--nav-color:#8B5A8C; left:68%; top:42%;">
           <span class="spot-icon-bg">🌺</span>
           <span class="spot-label-bg"><span class="spot-label">語彙椰林</span><span class="spot-sub">英文單字</span></span>
         </button>
-        <button type="button" class="island-spot" data-section="daily" style="--nav-color:#3A8FBF; left:50%; top:72%;">
-          <span class="spot-icon-bg">🏝️</span>
-          <span class="spot-label-bg"><span class="spot-label">時光沙灘</span><span class="spot-sub">每日紀錄</span></span>
+        <button type="button" class="island-spot" data-section="cube" style="--nav-color:#3A6B8A; left:55%; top:52%;">
+          <span class="spot-icon-bg">🧊</span>
+          <span class="spot-label-bg"><span class="spot-label">魔方小站</span><span class="spot-sub">計時・排行榜</span></span>
         </button>
-        <button type="button" class="island-spot" data-section="exams" style="--nav-color:#8B6B4A; left:38%; top:38%;">
-          <span class="spot-icon-bg">📜</span>
-          <span class="spot-label-bg"><span class="spot-label">考卷驛站</span><span class="spot-sub">考卷登記</span></span>
+        <button type="button" class="island-spot" data-section="resources" style="--nav-color:#3A8FBF; left:50%; top:72%;">
+          <span class="spot-icon-bg">🔗</span>
+          <span class="spot-label-bg"><span class="spot-label">複習島鏈</span><span class="spot-sub">共用複習資料</span></span>
         </button>
         <button type="button" class="island-pet" id="islandPet" title="島上夥伴">
           <span class="pet-sprite" id="islandPetSprite">🥚</span>
@@ -2205,7 +2258,8 @@ body.in-place .pet-fab{ display:inline-flex; bottom:80px; }
       <div id="dailyPanel" class="hidden"><div class="loading">讀取資料中…</div></div>
       <div id="vocabPanel" class="hidden"><div class="loading">讀取資料中…</div></div>
       <div id="studyPanel" class="hidden"><div class="loading">讀取資料中…</div></div>
-      <div id="examsPanel" class="hidden"><div class="loading">讀取資料中…</div></div>
+      <div id="cubePanel" class="hidden"></div>
+      <div id="resourcesPanel" class="hidden"></div>
     </div>
   </div>
 </div>
@@ -2490,11 +2544,6 @@ let reviewSession = null; // {queue:[ids], idx, correctCount, picked, revealed, 
 
 /* ---------------- 我的單字本：全域狀態 ---------------- */
 let vocab = [];              // [{id,word,translation,cefr,created_at}]
-let exams = [];              // 考卷登記
-let examShowForm = false;
-let examFormError = '';
-let examFilterYear = 'all';
-let examFilterSubject = 'all';
 const CEFR_LEVELS = ['A1','A2','B1','B2','C1','C2'];
 const CEFR_COLORS = { A1:'#3A8B6C', A2:'#2F5D50', B1:'#3A6B8A', B2:'#4A5B9E', C1:'#7A4A6B', C2:'#A03A2E' };
 let vocabShowForm = false;
@@ -3702,6 +3751,181 @@ async function loadAllData(){
   await loadVocab();
   await loadQuizExp();
   await loadStudySessions();
+}
+
+/* ---------------- 魔方小站與複習島鏈 ---------------- */
+const CUBE_EVENTS = [
+  { id:'222', name:'2×2×2' }, { id:'333', name:'3×3×3' }, { id:'444', name:'4×4×4' },
+  { id:'555', name:'5×5×5' }, { id:'666', name:'6×6×6' }, { id:'777', name:'7×7×7' }
+];
+const REVIEW_BUCKET = 'review-files';
+let siteAdmin = false;
+let cubeEvent = '333';
+let cubeScramble = '';
+let cubeState = 'idle'; // idle | inspection | solving | done
+let cubeInspectionStart = 0;
+let cubeSolveStart = 0;
+let cubeInspectionMs = 0;
+let cubeInspectionPenalty = 'none';
+let cubeInspectionCues = new Set();
+let cubeTimerInterval = null;
+let cubeLeaderboard = [];
+let reviewResources = [];
+
+function cubeNicknameKey(){ return 'cubeNickname:' + (currentUser?.id || 'guest'); }
+function cubeNickname(){ return localStorage.getItem(cubeNicknameKey()) || ''; }
+function cubeFinalMs(row){ return row.penalty === 'dnf' ? Infinity : Number(row.time_ms || 0) + (row.penalty === 'plus2' ? 2000 : 0); }
+function cubeTimeLabel(ms){
+  if(ms === Infinity || ms == null) return 'DNF';
+  const n = Math.max(0, Number(ms));
+  const s = Math.floor(n / 1000), c = Math.floor((n % 1000) / 10);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}.${String(c).padStart(2,'0')}`.replace(/^0:/,'');
+}
+function cubeLiveLabel(ms){
+  const n = Math.max(0, ms);
+  const s = Math.floor(n / 1000), c = Math.floor((n % 1000) / 10);
+  return `${s}.${String(c).padStart(2,'0')}`;
+}
+async function generateCubeScramble(){
+  cubeScramble = '正在產生打亂…';
+  const el = document.getElementById('cubeScrambleText'); if(el) el.textContent = cubeScramble;
+  try{
+    const { randomScrambleForEvent } = await import('https://cdn.cubing.net/v0/js/cubing/scramble');
+    const alg = await randomScrambleForEvent(cubeEvent);
+    cubeScramble = alg.toString();
+  }catch(err){
+    console.error('產生魔方打亂失敗', err);
+    cubeScramble = '';
+    alert('打亂產生失敗，請確認網路連線後再試一次。');
+  }
+  const target = document.getElementById('cubeScrambleText'); if(target) target.textContent = cubeScramble || '暫時無法產生打亂';
+}
+function cubeBeep(){
+  try{ const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return; const ctx = new Ctx(); const osc=ctx.createOscillator(); const gain=ctx.createGain(); osc.frequency.value=880; gain.gain.value=.06; osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime+.12); osc.onended=()=>ctx.close(); }catch{}
+}
+function cubeTimerTick(){
+  const display = document.getElementById('cubeTimerDisplay'); if(!display) return;
+  if(cubeState === 'inspection'){
+    const elapsed = performance.now() - cubeInspectionStart;
+    [8,12].forEach(mark=>{ if(elapsed >= mark*1000 && !cubeInspectionCues.has(mark)){ cubeInspectionCues.add(mark); cubeBeep(); } });
+    if(elapsed >= 17000){ saveCubeAttempt(null, 'dnf', 17000); return; }
+    display.textContent = cubeLiveLabel(Math.max(0,15000-elapsed));
+    display.classList.toggle('overdue', elapsed >= 15000);
+  }else if(cubeState === 'solving'){
+    display.textContent = cubeLiveLabel(performance.now()-cubeSolveStart);
+  }
+}
+function clearCubeInterval(){ if(cubeTimerInterval){ clearInterval(cubeTimerInterval); cubeTimerInterval=null; } }
+function updateCubeActionButton(){
+  const btn=document.getElementById('cubeActionBtn'); if(!btn) return;
+  btn.textContent = cubeState==='idle' ? '開始觀察' : cubeState==='inspection' ? '開始計時' : cubeState==='solving' ? '停止計時' : '下一轉';
+  const display=document.getElementById('cubeTimerDisplay');
+  if(display){ display.classList.toggle('inspect',cubeState==='inspection'); display.classList.toggle('overdue',cubeState==='inspection' && performance.now()-cubeInspectionStart>=15000); }
+}
+async function cubeAction(){
+  if(cubeState==='idle'){
+    if(!cubeScramble){ await generateCubeScramble(); if(!cubeScramble) return; }
+    cubeState='inspection'; cubeInspectionStart=performance.now(); cubeInspectionCues=new Set();
+    clearCubeInterval(); cubeTimerInterval=setInterval(cubeTimerTick,25); cubeTimerTick();
+  }else if(cubeState==='inspection'){
+    cubeInspectionMs=Math.round(performance.now()-cubeInspectionStart);
+    if(cubeInspectionMs>=17000){ await saveCubeAttempt(null,'dnf',cubeInspectionMs); return; }
+    cubeInspectionPenalty=cubeInspectionMs>=15000?'plus2':'none';
+    clearCubeInterval(); cubeState='solving'; cubeSolveStart=performance.now();
+    const display=document.getElementById('cubeTimerDisplay'); if(display){display.classList.remove('inspect','overdue');display.textContent='0.00';}
+  }else if(cubeState==='solving'){
+    const ms=Math.round(performance.now()-cubeSolveStart);
+    await saveCubeAttempt(ms,cubeInspectionPenalty,cubeInspectionMs);
+  }else{
+    clearCubeInterval(); cubeState='idle'; cubeInspectionMs=0; cubeInspectionPenalty='none';
+    await generateCubeScramble();
+    const display=document.getElementById('cubeTimerDisplay'); if(display){display.textContent='0.00';display.classList.remove('inspect','overdue');}
+  }
+  updateCubeActionButton();
+}
+async function saveCubeAttempt(timeMs, penalty, inspectionMs){
+  clearCubeInterval(); cubeState='done';
+  const display=document.getElementById('cubeTimerDisplay');
+  if(display){display.textContent=penalty==='dnf'?'DNF':cubeTimeLabel(timeMs+(penalty==='plus2'?2000:0));display.classList.remove('inspect');}
+  updateCubeActionButton();
+  const nicknameInput=document.getElementById('cubeNicknameInput');
+  const row={user_id:currentUser.id,display_name:((nicknameInput?.value||cubeNickname())||'魔方玩家').trim().slice(0,24),event:cubeEvent,time_ms:timeMs,penalty,scramble:cubeScramble,inspection_ms:inspectionMs};
+  const {data,error}=await db.from('cube_solves').insert(row).select().single();
+  if(error){ alert('成績未能儲存：'+error.message); return; }
+  if(data) cubeLeaderboard.unshift(data);
+  renderCubeLeaderboard();
+}
+async function loadCubeLeaderboard(){
+  const {data,error}=await db.from('cube_solves').select('*').eq('event',cubeEvent).order('created_at',{ascending:false});
+  if(error){console.error('讀取魔方排行榜失敗',error);cubeLeaderboard=[];} else cubeLeaderboard=data||[];
+  renderCubeLeaderboard();
+}
+function renderCubeLeaderboard(){
+  const list=document.getElementById('cubeLeaderboard'); if(!list) return;
+  const rows=cubeLeaderboard.slice().sort((a,b)=>cubeFinalMs(a)-cubeFinalMs(b)).slice(0,30);
+  list.innerHTML=rows.length?rows.map((r,i)=>`<div class="leaderboard-row"><span class="rank">#${i+1}</span><span class="meta"><b>${escapeHtml(r.display_name||'魔方玩家')}</b><small>${new Date(r.created_at).toLocaleDateString('zh-TW')} · ${r.penalty==='plus2'?'+2 秒':''}</small></span><b>${cubeTimeLabel(cubeFinalMs(r))}</b></div>`).join(''):'<div class="shared-empty">還沒有成績，完成第一轉就會登上排行榜！</div>';
+}
+function renderCubePanel(){
+  const panel=document.getElementById('cubePanel'); if(!panel) return;
+  panel.innerHTML=`<section class="shared-panel">
+    <div class="section-head"><h2>🧊 魔方小站</h2></div>
+    <p class="shared-subtitle">產生 WCA 風格練習打亂，進行 15 秒觀察與計時，並和同學比成績。</p>
+    <div class="cube-toolbar"><label>項目 <select id="cubeEventSelect">${CUBE_EVENTS.map(e=>`<option value="${e.id}" ${e.id===cubeEvent?'selected':''}>${e.name}</option>`).join('')}</select></label><label>排行榜暱稱 <input id="cubeNicknameInput" maxlength="24" value="${escapeHtml(cubeNickname())}" placeholder="輸入暱稱"></label><button id="cubeNewScrambleBtn" type="button">換一組打亂</button></div>
+    <div class="cube-scramble" id="cubeScrambleText">${cubeScramble||'準備打亂…'}</div>
+    <div class="cube-timer" id="cubeTimerDisplay">0.00</div>
+    <div class="cube-actions"><button id="cubeActionBtn" type="button">開始觀察</button></div>
+    <div class="cube-help">按空白鍵或按鈕操作：觀察 → 開始 → 停止。觀察 8 秒、12 秒會提示；15.00 秒起 +2，17.00 秒 DNF。成績採用同學自行計時及暱稱。</div>
+    <h3>🏆 ${CUBE_EVENTS.find(e=>e.id===cubeEvent)?.name} 排行榜</h3><div id="cubeLeaderboard" class="leaderboard-list"></div>
+    <p class="cube-help">打亂功能採用 cubing.js 隨機狀態產生器供練習使用。這是練習工具，不是 WCA 官方比賽用計時器或比賽打亂程式。</p>
+  </section>`;
+  document.getElementById('cubeActionBtn').addEventListener('click',cubeAction);
+  document.getElementById('cubeNewScrambleBtn').addEventListener('click',async()=>{if(cubeState==='inspection'||cubeState==='solving')return alert('請先完成這次計時。');cubeState='idle';await generateCubeScramble();updateCubeActionButton();});
+  document.getElementById('cubeEventSelect').addEventListener('change',async e=>{if(cubeState==='inspection'||cubeState==='solving')return alert('請先完成這次計時。');cubeEvent=e.target.value;cubeState='idle';cubeScramble='';const display=document.getElementById('cubeTimerDisplay');if(display)display.textContent='0.00';await generateCubeScramble();await loadCubeLeaderboard();updateCubeActionButton();});
+  document.getElementById('cubeNicknameInput').addEventListener('change',e=>localStorage.setItem(cubeNicknameKey(),e.target.value.trim().slice(0,24)));
+  if(!cubeScramble) generateCubeScramble();
+  updateCubeActionButton(); loadCubeLeaderboard();
+}
+function handleCubeKeydown(e){
+  if(currentSection!=='cube'||e.code!=='Space'||e.repeat) return;
+  if(e.target && ['INPUT','TEXTAREA','SELECT','BUTTON'].includes(e.target.tagName)) return;
+  e.preventDefault(); cubeAction();
+}
+
+async function refreshSiteAdmin(){
+  siteAdmin=false;
+  if(!currentUser||isGuestMode||!db.rpc) return false;
+  const {data,error}=await db.rpc('is_site_admin');
+  siteAdmin=!error&&data===true;
+  return siteAdmin;
+}
+async function loadReviewResources(){
+  const {data,error}=await db.from('review_resources').select('*').order('created_at',{ascending:false});
+  if(error){console.error('讀取複習資料失敗',error);reviewResources=[];}else reviewResources=data||[];
+}
+function resourceRowsHTML(){
+  if(!reviewResources.length)return '<div class="shared-empty">目前還沒有分享資料，之後新增的各科資料會出現在這裡。</div>';
+  return reviewResources.map(r=>`<article class="resource-row"><div class="meta"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.subject)}${r.description?' · '+escapeHtml(r.description):''} · ${new Date(r.created_at).toLocaleDateString('zh-TW')}</small></div>${r.object_path?`<a href="#" class="resource-download" data-path="${escapeHtml(r.object_path)}">下載檔案</a>`:`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>`}${siteAdmin?`<button class="resource-delete" data-id="${escapeHtml(r.id)}" data-path="${escapeHtml(r.object_path||'')}">刪除</button>`:''}</article>`).join('');
+}
+async function renderResourcesPanel(){
+  const panel=document.getElementById('resourcesPanel');if(!panel)return;
+  await refreshSiteAdmin();await loadReviewResources();
+  const subjects=['全部','國文','英文','數學','自然','社會','其他'];
+  panel.innerHTML=`<section class="shared-panel"><div class="section-head"><h2>🔗 複習島鏈</h2></div><p class="shared-subtitle">同學登入後都能查看分享的複習資料。請只分享適合班級共用、且你有權分享的內容。</p>
+    ${siteAdmin?`<form class="shared-form" id="resourceForm"><label>科目<select id="resourceSubject">${subjects.slice(1).map(s=>`<option>${s}</option>`).join('')}</select></label><label>資料名稱<input id="resourceTitle" maxlength="100" required placeholder="例如：二次函數重點整理"></label><label class="wide">簡短說明<input id="resourceDescription" maxlength="240" placeholder="章節或內容說明（選填）"></label><label>上傳檔案（PDF、Word、簡報或圖片）<input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"></label><label>或貼上外部連結<input id="resourceUrl" type="url" placeholder="https://..."></label><div class="wide"><button type="submit">新增分享資料</button><small>檔案上限 30 MB；可以上傳檔案或貼連結，擇一即可。</small></div></form>`:`<p class="cube-help">${isGuestMode?'訪客模式無法讀取同學共用資料，請登入帳號查看。':'資料由管理者新增，所有登入同學都可以查看。'}</p>`}
+    <div id="resourceList" class="resource-list">${resourceRowsHTML()}</div></section>`;
+  panel.querySelectorAll('.resource-download').forEach(a=>a.addEventListener('click',async e=>{e.preventDefault();const {data,error}=await db.storage.from(REVIEW_BUCKET).createSignedUrl(a.dataset.path,1800);if(error){alert('取得下載連結失敗：'+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
+  panel.querySelectorAll('.resource-delete').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('確定刪除這份分享資料？'))return;if(btn.dataset.path){const {error}=await db.storage.from(REVIEW_BUCKET).remove([btn.dataset.path]);if(error){alert('檔案刪除失敗：'+error.message);return;}}const {error}=await db.from('review_resources').delete().eq('id',btn.dataset.id);if(error){alert('資料刪除失敗：'+error.message);return;}await renderResourcesPanel();}));
+  const form=document.getElementById('resourceForm');if(form)form.addEventListener('submit',submitReviewResource);
+}
+async function submitReviewResource(e){
+  e.preventDefault();const file=document.getElementById('resourceFile').files[0]||null;const rawUrl=document.getElementById('resourceUrl').value.trim();
+  if((!file&&!rawUrl)||(file&&rawUrl)){alert('請選擇上傳檔案或貼上連結，兩者擇一。');return;}
+  if(file&&file.size>30*1024*1024){alert('檔案不能超過 30 MB。');return;}
+  let url=null,objectPath=null;
+  if(rawUrl){try{const parsed=new URL(rawUrl);if(!['http:','https:'].includes(parsed.protocol))throw new Error();url=parsed.href;}catch{alert('請輸入有效的 https:// 或 http:// 連結。');return;}}
+  if(file){const safeName=file.name.replace(/[^\p{L}\p{N}._-]/gu,'_');objectPath=`${currentUser.id}/${crypto.randomUUID()}-${safeName}`;const {error}=await db.storage.from(REVIEW_BUCKET).upload(objectPath,file,{upsert:false,contentType:file.type||'application/octet-stream'});if(error){alert('上傳失敗：'+error.message);return;}}
+  const {error}=await db.from('review_resources').insert({subject:document.getElementById('resourceSubject').value,title:document.getElementById('resourceTitle').value.trim(),description:document.getElementById('resourceDescription').value.trim()||null,url,object_path:objectPath,created_by:currentUser.id});
+  if(error){if(objectPath)await db.storage.from(REVIEW_BUCKET).remove([objectPath]);alert('新增資料失敗：'+error.message);return;}await renderResourcesPanel();
 }
 
 /* ============================================================
@@ -5909,7 +6133,24 @@ function bindDailyPanelEvents(agg){
 
 /* ---------------- 島嶼寵物模式 ---------------- */
 const PET_SPECIES = [
-  { id:'seafrog', emoji:'🐸', name:'海水蛙', desc:'島上唯一的夥伴・陪你複習與冒險' },
+  { id:'seafrog', emoji:'🐸', name:'海水蛙', element:'water', desc:'島嶼起始夥伴・水系', unlockRule:null },
+  { id:'lavafox', emoji:'🦊', name:'熔岩狐', element:'fire', desc:'火山之子・火系', unlockRule:{ type:'explore', zone:'volcano', count:3, label:'完成火山探險 3 次' } },
+  { id:'leafdeer', emoji:'🦌', name:'森語鹿', element:'grass', desc:'椰林守護・草系', unlockRule:{ type:'level', level:15, label:'任意寵物達到 Lv.15' } },
+  { id:'thundbunny', emoji:'🐰', name:'雷電兔', element:'thunder', desc:'燈塔使者・雷系', unlockRule:{ type:'trial', count:5, label:'完成每日試煉 5 次' } },
+  { id:'mooncat', emoji:'🐱', name:'月影貓', element:'dark', desc:'沙灘夜行・暗系', unlockRule:{ type:'bond', bond:80, label:'羈絆達到 80' } },
+];
+const PET_HOUSE_THEMES = [
+  { id:'default', icon:'🏠', name:'原木小屋', bg:'linear-gradient(180deg,#F7FBFA 0%, #E8F4F0 100%)' },
+  { id:'beach', icon:'🏖️', name:'海灘小窩', bg:'linear-gradient(180deg,#FFF8E7 0%, #D6F0FF 100%)' },
+  { id:'forest', icon:'🌿', name:'森林樹屋', bg:'linear-gradient(180deg,#E8F5E9 0%, #C8E6C9 100%)' },
+  { id:'lava', icon:'🔥', name:'熔岩洞穴', bg:'linear-gradient(180deg,#3D1F1F 0%, #2A1510 100%)', dark:true },
+  { id:'star', icon:'✨', name:'星空帳篷', bg:'linear-gradient(180deg,#1A1A3E 0%, #2D1B4E 100%)', dark:true },
+];
+const PET_EVO_STAGES = [
+  { id:'baby', label:'幼年期', minLv:1, maxLv:10, badge:'🥚', scale:1.0 },
+  { id:'grow', label:'成長期', minLv:11, maxLv:25, badge:'🌱', scale:1.15 },
+  { id:'mature', label:'成熟期', minLv:26, maxLv:50, badge:'✨', scale:1.35 },
+  { id:'awaken', label:'覺醒期', minLv:51, maxLv:999, badge:'🌟', scale:1.6 },
 ];
 let islandPet = null;
 
@@ -5918,35 +6159,54 @@ function petStorageKey(){
   return 'islandPet:' + uid;
 }
 function defaultPet(){
-  return null; // 尚未認養
+  return null;
 }
 function loadPet(){
   try{
     const raw = localStorage.getItem(petStorageKey());
     if(!raw){ islandPet = null; return; }
     islandPet = JSON.parse(raw);
-    // 目前只有海水蛙：統一物種與預設名
     if(islandPet){
-      islandPet.species = 'seafrog';
+      // 相容舊資料
+      if(!islandPet.species) islandPet.species = 'seafrog';
       if(!islandPet.name || ['島嶼小龍','熔岩狐','椰林貓','沙灘龜'].includes(islandPet.name)){
-        islandPet.name = '海水蛙';
+        islandPet.name = islandPet.name === '熔岩狐' ? islandPet.name : (petSpecies(islandPet.species).name || '海水蛙');
       }
+      if(islandPet.skillPoints == null) islandPet.skillPoints = 0;
+      if(!islandPet.skills) islandPet.skills = { atk:0, def:0, support:0, explore:0 };
+      if(!islandPet.inventory) islandPet.inventory = {};
+      if(!islandPet.lastHungerTick) islandPet.lastHungerTick = islandPet.lastSeen || Date.now();
     }
-    // 自然衰減：依上次互動時間略降飢餓/心情
-    if(islandPet && islandPet.lastSeen){
-      const days = Math.max(0, (Date.now() - islandPet.lastSeen) / 86400000);
-      if(days >= 0.2){
-        islandPet.hunger = Math.max(0, (islandPet.hunger||50) - Math.floor(days*12));
-        islandPet.mood = Math.max(0, (islandPet.mood||50) - Math.floor(days*8));
-        islandPet.lastSeen = Date.now();
-        savePet();
-      }
-    }
+    // 自然衰減：用獨立計時，不被一般操作重設
+    applyPetDecay(false);
   }catch(e){ islandPet = null; }
+}
+/** 飽食／心情隨時間下降（約每小時） */
+function applyPetDecay(forceSave){
+  if(!islandPet) return false;
+  const now = Date.now();
+  const tick = islandPet.lastHungerTick || islandPet.lastSeen || now;
+  const hours = Math.max(0, (now - tick) / 3600000);
+  if(hours < 0.5) return false; // 至少半小時才結算一次
+  // 每小時：飽食約 -8、心情約 -5（上限一次結算 12 小時，避免一次扣光）
+  const h = Math.min(12, hours);
+  const hungerDrop = Math.floor(h * 8);
+  const moodDrop = Math.floor(h * 5);
+  if(hungerDrop <= 0 && moodDrop <= 0) return false;
+  islandPet.hunger = Math.max(0, (islandPet.hunger||50) - hungerDrop);
+  islandPet.mood = Math.max(0, (islandPet.mood||50) - moodDrop);
+  islandPet.lastHungerTick = now;
+  if(forceSave !== false){
+    localStorage.setItem(petStorageKey(), JSON.stringify(islandPet));
+  }else{
+    localStorage.setItem(petStorageKey(), JSON.stringify(islandPet));
+  }
+  return true;
 }
 function savePet(){
   if(!islandPet){ localStorage.removeItem(petStorageKey()); return; }
   islandPet.lastSeen = Date.now();
+  // 不重設 lastHungerTick，讓飽食能持續下降
   localStorage.setItem(petStorageKey(), JSON.stringify(islandPet));
 }
 function petSpecies(id){
@@ -5960,24 +6220,48 @@ function petExpInLevel(exp){
   const e = Number(exp)||0;
   return e % 80;
 }
-/** 寵物強度：與錯題數量、複習次數正相關（再加養成 EXP） */
+function petEvoStage(lv){
+  const level = Number(lv)||1;
+  for(let i = PET_EVO_STAGES.length - 1; i >= 0; i--){
+    if(level >= PET_EVO_STAGES[i].minLv) return PET_EVO_STAGES[i];
+  }
+  return PET_EVO_STAGES[0];
+}
+/** 強度改為獎勵「複習成功」，而非錯題堆積 */
 function petStudyStats(){
   const list = Array.isArray(mistakes) ? mistakes : [];
-  const mistakeCount = list.length;
+  const reviewedMistakes = list.filter(m => (Number(m.review_count)||0) > 0).length;
   const reviewTotal = list.reduce((s,m)=> s + (Number(m.review_count)||0), 0);
-  return { mistakeCount, reviewTotal };
+  const masteredMistakes = list.filter(m => typeof isMastered === 'function' ? isMastered(m) : false).length;
+  const vocabList = Array.isArray(vocab) ? vocab : [];
+  const vocabStages = vocabList.reduce((s,v)=> s + (Number(v.review_stage)||0), 0);
+  const vocabMastered = vocabList.filter(v => !!v.mastered).length;
+  return { reviewedMistakes, reviewTotal, masteredMistakes, vocabStages, vocabMastered };
 }
 function petPower(){
   loadPet();
-  const { mistakeCount, reviewTotal } = petStudyStats();
+  const st = petStudyStats();
   const exp = islandPet ? (Number(islandPet.exp)||0) : 0;
-  // 基礎 10 + 每題錯題 2 + 每次複習 1 + 養成 EXP/10
-  const power = 10 + mistakeCount * 2 + reviewTotal * 1 + Math.floor(exp / 10);
+  const evo = petEvoStage(petLevel(exp));
+  const skillBonus = islandPet && islandPet.skills
+    ? (islandPet.skills.atk||0)*2 + (islandPet.skills.def||0) + (islandPet.skills.support||0) + (islandPet.skills.explore||0)
+    : 0;
+  // 訂正過的錯題、複習次數、精熟、單字階段、養成 EXP、進化係數
+  let power = 10
+    + st.reviewedMistakes * 2
+    + st.reviewTotal * 1
+    + st.masteredMistakes * 4
+    + st.vocabStages * 2
+    + st.vocabMastered * 3
+    + Math.floor(exp / 10)
+    + skillBonus;
+  power = Math.round(power * (evo.scale || 1));
   return {
     power: Math.max(10, power),
-    mistakeCount,
-    reviewTotal,
-    expBonus: Math.floor(exp / 10)
+    ...st,
+    expBonus: Math.floor(exp / 10),
+    evo,
+    skillBonus
   };
 }
 function petMoodEmoji(p){
@@ -6010,7 +6294,10 @@ function adoptPet(speciesId, name){
     adoptedAt: new Date().toISOString().slice(0,10),
     lastSeen: Date.now(),
     lastFed: 0,
-    lastPlay: 0
+    lastPlay: 0,
+    skillPoints: 0,
+    skills: { atk:0, def:0, support:0, explore:0 },
+    inventory: { feed:3, snack:1 }
   };
   savePet();
   renderIslandPet();
@@ -6019,13 +6306,28 @@ function adoptPet(speciesId, name){
 function petGainExp(amount, reason){
   loadPet();
   if(!islandPet || !amount) return;
+  const prevLv = petLevel(islandPet.exp);
+  const prevEvo = petEvoStage(prevLv).id;
   islandPet.exp = (islandPet.exp||0) + amount;
   islandPet.bond = Math.min(100, (islandPet.bond||0) + Math.max(1, Math.floor(amount/15)));
   islandPet.mood = Math.min(100, (islandPet.mood||0) + Math.max(2, Math.floor(amount/10)));
+  const newLv = petLevel(islandPet.exp);
+  // 每升 5 級給 1 技能點（為之後技能樹預留）
+  if(newLv > prevLv){
+    const gained = Math.floor(newLv/5) - Math.floor(prevLv/5);
+    if(gained > 0) islandPet.skillPoints = (islandPet.skillPoints||0) + gained;
+  }
+  const newEvo = petEvoStage(newLv);
   savePet();
   renderIslandPet();
   const el = document.getElementById('islandPet');
   if(el){ el.classList.remove('happy'); void el.offsetWidth; el.classList.add('happy'); }
+  if(newEvo.id !== prevEvo){
+    showPetToast(`${islandPet.name} 進化為【${newEvo.label}】${newEvo.badge}！`);
+  }else if(newLv > prevLv){
+    showPetToast(`${islandPet.name} 升到 Lv.${newLv}！`);
+  }
+  checkPetUnlocks(false);
 }
 function feedPet(){
   if(!islandPet) return;
@@ -6060,6 +6362,300 @@ function playWithPet(){
   renderPetPanel(true);
   showPetToast(`和 ${islandPet.name} 玩得好開心！+5 EXP`);
 }
+
+const PET_ITEMS = {
+  feed:     { id:'feed', icon:'🍎', name:'普通飼料', desc:'飽食 +30' },
+  snack:    { id:'snack', icon:'🍓', name:'高級點心', desc:'飽食 +20、心情 +20、羈絆 +5' },
+  exp_pot:  { id:'exp_pot', icon:'🧪', name:'經驗藥水', desc:'立刻 +40 EXP' },
+  evo_crystal:{ id:'evo_crystal', icon:'💎', name:'進化水晶', desc:'立刻 +120 EXP（加速進化）' },
+  mystery:  { id:'mystery', icon:'🎁', name:'神秘寶箱', desc:'隨機獲得其他道具' },
+};
+let petPanelTab = 'partner'; // partner | bag | skill | adventure
+
+function ensurePetInv(){
+  if(!islandPet) return;
+  if(!islandPet.inventory || typeof islandPet.inventory !== 'object') islandPet.inventory = {};
+  if(!islandPet.skills) islandPet.skills = { atk:0, def:0, support:0, explore:0 };
+  if(islandPet.skillPoints == null) islandPet.skillPoints = 0;
+}
+function petItemCount(id){
+  ensurePetInv();
+  return Math.max(0, Number(islandPet.inventory[id])||0);
+}
+function grantPetItem(id, n, silent){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetInv();
+  const amt = Math.max(1, Number(n)||1);
+  islandPet.inventory[id] = (Number(islandPet.inventory[id])||0) + amt;
+  savePet();
+  if(!silent){
+    const it = PET_ITEMS[id];
+    showPetToast(`獲得 ${it?it.icon+' '+it.name:id} ×${amt}`);
+  }
+}
+function usePetItem(id){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetInv();
+  if(petItemCount(id) <= 0){ showPetToast('背包裡沒有這個道具'); return; }
+  // 先扣數量並立刻存檔，避免後續 loadPet 把扣減蓋掉（寶箱無限開的 bug）
+  islandPet.inventory[id] = (Number(islandPet.inventory[id])||0) - 1;
+  if(islandPet.inventory[id] <= 0) delete islandPet.inventory[id];
+  savePet();
+
+  if(id === 'feed'){
+    islandPet.hunger = Math.min(100, (islandPet.hunger||0) + 30);
+    islandPet.mood = Math.min(100, (islandPet.mood||0) + 5);
+    showPetToast(`${islandPet.name} 吃了普通飼料！`);
+  }else if(id === 'snack'){
+    islandPet.hunger = Math.min(100, (islandPet.hunger||0) + 20);
+    islandPet.mood = Math.min(100, (islandPet.mood||0) + 20);
+    islandPet.bond = Math.min(100, (islandPet.bond||0) + 5);
+    showPetToast(`${islandPet.name} 超愛高級點心！`);
+  }else if(id === 'exp_pot'){
+    petGainExp(40, 'item');
+    showPetToast('經驗藥水生效！+40 EXP');
+    renderPetPanel(true);
+    return;
+  }else if(id === 'evo_crystal'){
+    petGainExp(120, 'item');
+    showPetToast('進化水晶閃閃發光！+120 EXP');
+    renderPetPanel(true);
+    return;
+  }else if(id === 'mystery'){
+    const pool = ['feed','feed','snack','exp_pot','evo_crystal'];
+    const pick = pool[Math.floor(Math.random()*pool.length)];
+    grantPetItem(pick, 1, true);
+    const it = PET_ITEMS[pick];
+    showPetToast(`寶箱開出 ${it.icon} ${it.name}！`);
+  }
+  savePet();
+  renderIslandPet();
+  renderPetPanel(true);
+}
+function allocatePetSkill(key){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetInv();
+  if((islandPet.skillPoints||0) <= 0){ showPetToast('沒有技能點了'); return; }
+  if(!['atk','def','support','explore'].includes(key)) return;
+  islandPet.skills[key] = (Number(islandPet.skills[key])||0) + 1;
+  islandPet.skillPoints -= 1;
+  savePet();
+  renderPetPanel();
+  showPetToast(`強化了技能！剩餘點數 ${islandPet.skillPoints}`);
+}
+/** 學習行為掉落道具（機率） */
+function tryPetLoot(source){
+  loadPet();
+  if(!islandPet) return;
+  const roll = Math.random();
+  if(source === 'review_correct'){
+    if(roll < 0.18) grantPetItem('feed', 1, true);
+    else if(roll < 0.24) grantPetItem('snack', 1, true);
+    else if(roll < 0.28) grantPetItem('exp_pot', 1, true);
+  }else if(source === 'boss_win'){
+    grantPetItem('mystery', 1, false);
+    if(Math.random() < 0.5) grantPetItem('evo_crystal', 1, true);
+  }else if(source === 'daily'){
+    if(roll < 0.4) grantPetItem('feed', 1, true);
+    else if(roll < 0.55) grantPetItem('snack', 1, true);
+  }
+}
+
+
+const PET_EXPLORE_ZONES = [
+  { id:'forest', icon:'🌲', name:'森林探索', costHunger:12, costMood:4, minLv:1,
+    rewards:[['feed',0.55],['snack',0.2],['exp_pot',0.12]], exp:18, bond:2 },
+  { id:'sea', icon:'🌊', name:'海底探險', costHunger:16, costMood:6, minLv:5,
+    rewards:[['snack',0.35],['feed',0.3],['exp_pot',0.2],['mystery',0.08]], exp:28, bond:3 },
+  { id:'volcano', icon:'🌋', name:'火山探險', costHunger:20, costMood:8, minLv:11,
+    rewards:[['exp_pot',0.3],['evo_crystal',0.12],['mystery',0.15],['snack',0.25]], exp:40, bond:4 },
+  { id:'ruins', icon:'🏛️', name:'神秘遺跡', costHunger:24, costMood:10, minLv:26,
+    rewards:[['evo_crystal',0.22],['mystery',0.28],['exp_pot',0.3]], exp:55, bond:5 },
+];
+
+function petTodayKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function ensurePetAdventure(){
+  ensurePetInv();
+  if(!islandPet) return;
+  if(!islandPet.adventure) islandPet.adventure = { lastExploreAt:0, trialDate:'', trialDone:false, exploreLog:[] };
+  // 新的一天重置每日試煉
+  const today = petTodayKey();
+  if(islandPet.adventure.trialDate !== today){
+    islandPet.adventure.trialDate = today;
+    islandPet.adventure.trialDone = false;
+  }
+}
+
+function ensurePetMeta(){
+  if(!islandPet) return;
+  if(!islandPet.unlocked) islandPet.unlocked = ['seafrog'];
+  if(!islandPet.houseTheme) islandPet.houseTheme = 'default';
+  if(islandPet.trialWins == null) islandPet.trialWins = 0;
+  if(!islandPet.exploreCounts) islandPet.exploreCounts = {};
+}
+function isPetUnlocked(speciesId){
+  ensurePetMeta();
+  if(speciesId === 'seafrog') return true;
+  return (islandPet.unlocked || []).includes(speciesId);
+}
+function checkPetUnlocks(silent){
+  if(!islandPet) return [];
+  ensurePetMeta();
+  const newly = [];
+  PET_SPECIES.forEach(sp=>{
+    if(!sp.unlockRule || isPetUnlocked(sp.id)) return;
+    const r = sp.unlockRule;
+    let ok = false;
+    if(r.type === 'level') ok = petLevel(islandPet.exp) >= r.level;
+    if(r.type === 'bond') ok = (islandPet.bond||0) >= r.bond;
+    if(r.type === 'trial') ok = (islandPet.trialWins||0) >= r.count;
+    if(r.type === 'explore') ok = (islandPet.exploreCounts[r.zone]||0) >= r.count;
+    if(ok){
+      islandPet.unlocked.push(sp.id);
+      newly.push(sp);
+    }
+  });
+  if(newly.length){
+    savePet();
+    if(!silent) newly.forEach(sp=> showPetToast(`圖鑑解鎖！${sp.emoji} ${sp.name}`));
+  }
+  return newly;
+}
+function switchActivePet(speciesId){
+  loadPet();
+  if(!islandPet || !isPetUnlocked(speciesId)) return;
+  const sp = petSpecies(speciesId);
+  islandPet.species = speciesId;
+  // 不強制改名，若還是預設物種名則跟著換
+  const defaultNames = PET_SPECIES.map(s=>s.name);
+  if(defaultNames.includes(islandPet.name)) islandPet.name = sp.name;
+  savePet();
+  renderIslandPet();
+  renderPetPanel();
+  showPetToast(`出戰夥伴：${sp.emoji} ${sp.name}`);
+}
+function setPetHouseTheme(themeId){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetMeta();
+  if(!PET_HOUSE_THEMES.find(t=>t.id===themeId)) return;
+  // 星空／熔岩需 Lv.10
+  if((themeId === 'lava' || themeId === 'star') && petLevel(islandPet.exp) < 10){
+    showPetToast('需要 Lv.10 才能使用此小屋主題');
+    return;
+  }
+  islandPet.houseTheme = themeId;
+  savePet();
+  renderPetPanel();
+  showPetToast('小屋佈置已更新');
+}
+
+function startPetExplore(zoneId){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetAdventure();
+  const zone = PET_EXPLORE_ZONES.find(z=>z.id===zoneId);
+  if(!zone) return;
+  const lv = petLevel(islandPet.exp);
+  if(lv < zone.minLv){
+    showPetToast(`需要 Lv.${zone.minLv} 才能前往${zone.name}`);
+    return;
+  }
+  const now = Date.now();
+  if(now - (islandPet.adventure.lastExploreAt||0) < 8*60*1000){
+    const left = Math.ceil((8*60*1000 - (now - islandPet.adventure.lastExploreAt))/60000);
+    showPetToast(`探險冷卻中，約 ${left} 分鐘後再出發`);
+    return;
+  }
+  if((islandPet.hunger||0) < zone.costHunger){
+    showPetToast('太餓了，先餵食再出發吧');
+    return;
+  }
+  // 出發：先扣消耗並立刻存檔，避免 grantPetItem → loadPet 把飽食加回來
+  islandPet.hunger = Math.max(0, (islandPet.hunger||0) - zone.costHunger);
+  islandPet.mood = Math.max(0, (islandPet.mood||0) - zone.costMood);
+  islandPet.adventure.lastExploreAt = now;
+  islandPet.bond = Math.min(100, (islandPet.bond||0) + zone.bond);
+  savePet();
+
+  const exploreSk = (islandPet.skills && islandPet.skills.explore) || 0;
+  const expGain = Math.round(zone.exp * (1 + exploreSk * 0.08));
+  const got = [];
+  zone.rewards.forEach(([itemId, rate])=>{
+    if(Math.random() < rate){
+      grantPetItem(itemId, 1, true);
+      const it = PET_ITEMS[itemId];
+      got.push(it ? it.icon + it.name : itemId);
+    }
+  });
+  if(!got.length){
+    grantPetItem('feed', 1, true);
+    got.push('🍎普通飼料');
+  }
+  petGainExp(expGain, 'explore');
+  loadPet();
+  ensurePetAdventure();
+  ensurePetMeta();
+  islandPet.exploreCounts[zone.id] = (islandPet.exploreCounts[zone.id]||0) + 1;
+  const log = `${zone.icon} ${zone.name}：飽食 -${zone.costHunger}、+${expGain}EXP，獲得 ${got.join('、')}`;
+  islandPet.adventure.exploreLog = [log].concat(islandPet.adventure.exploreLog||[]).slice(0, 8);
+  savePet();
+  checkPetUnlocks(false);
+  showPetToast(log);
+  renderIslandPet();
+  renderPetPanel(true);
+}
+function startPetDailyTrial(){
+  loadPet();
+  if(!islandPet) return;
+  ensurePetAdventure();
+  if(islandPet.adventure.trialDone){
+    showPetToast('今日試煉已完成，明天再來！');
+    return;
+  }
+  if((islandPet.hunger||0) < 15){
+    showPetToast('先吃飽再挑戰試煉吧');
+    return;
+  }
+  const lv = petLevel(islandPet.exp);
+  const pw = petPower().power;
+  // 簡易判定：強度 + 隨機 vs 門檻
+  const threshold = 25 + lv * 3;
+  const roll = pw + Math.floor(Math.random()*20);
+  islandPet.hunger = Math.max(0, (islandPet.hunger||0) - 15);
+  islandPet.mood = Math.min(100, (islandPet.mood||0) + 5);
+  islandPet.adventure.trialDone = true;
+  islandPet.adventure.trialDate = petTodayKey();
+  savePet(); // 先存飽食消耗
+  if(roll >= threshold){
+    const expGain = 35 + Math.floor(lv * 1.5);
+    grantPetItem('mystery', 1, true);
+    if(Math.random() < 0.35) grantPetItem('evo_crystal', 1, true);
+    petGainExp(expGain, 'trial');
+    loadPet();
+    islandPet.bond = Math.min(100, (islandPet.bond||0) + 4);
+    savePet();
+    loadPet();
+    ensurePetMeta();
+    islandPet.trialWins = (islandPet.trialWins||0) + 1;
+    savePet();
+    checkPetUnlocks(false);
+    showPetToast(`每日試煉成功！飽食 -15、+${expGain}EXP、神秘寶箱`);
+  }else{
+    petGainExp(12, 'trial');
+    grantPetItem('feed', 1, true);
+    showPetToast('試煉惜敗…飽食 -15，仍獲得經驗與飼料');
+  }
+  renderIslandPet();
+  renderPetPanel(true);
+}
+
 function showPetToast(msg){
   if(typeof showDailyToast === 'function'){
     showDailyToast({ icon:'🐾', title:'島嶼寵物', body: msg });
@@ -6084,15 +6680,26 @@ function renderIslandPet(){
   }
   const sp = petSpecies(islandPet.species);
   const pw = petPower();
-  // 島上顯示海水蛙圖片
-  if(sprite.tagName === 'IMG'){
-    sprite.src = 'Frog.jpg';
-    sprite.alt = islandPet.name || '海水蛙';
-    sprite.classList.add('pet-img');
+  const lv = petLevel(islandPet.exp);
+  const evo = petEvoStage(lv);
+  // 海水蛙用圖片，其他物種用 emoji
+  if(islandPet.species === 'seafrog'){
+    if(sprite.tagName === 'IMG'){
+      sprite.src = 'Frog.jpg';
+      sprite.alt = islandPet.name || '海水蛙';
+      sprite.classList.add('pet-img');
+    }else{
+      sprite.outerHTML = `<img class="pet-sprite pet-img" id="islandPetSprite" src="Frog.jpg" alt="${escapeHtml(islandPet.name||'海水蛙')}">`;
+    }
   }else{
-    sprite.outerHTML = `<img class="pet-sprite pet-img" id="islandPetSprite" src="Frog.jpg" alt="${escapeHtml(islandPet.name||'海水蛙')}">`;
+    if(sprite.tagName === 'IMG'){
+      sprite.outerHTML = `<span class="pet-sprite" id="islandPetSprite">${sp.emoji}</span>`;
+    }else{
+      sprite.textContent = sp.emoji;
+      sprite.classList.remove('pet-img');
+    }
   }
-  tag.textContent = `${islandPet.name} · 強度 ${pw.power}`;
+  tag.textContent = `${evo.badge} ${islandPet.name} · Lv.${lv} · 力${pw.power}`;
   if(mood) mood.textContent = petMoodEmoji(islandPet);
 }
 function renderPetPanel(happy){
@@ -6118,21 +6725,29 @@ function renderPetPanel(happy){
     document.getElementById('petCloseBtn')?.addEventListener('click', closePetPanel);
     return;
   }
+  ensurePetInv();
   const sp = petSpecies(islandPet.species);
   const lv = petLevel(islandPet.exp);
   const expNow = petExpInLevel(islandPet.exp);
   const pw = petPower();
-  panel.innerHTML = `
-    <h2>🐾 ${escapeHtml(islandPet.name)}</h2>
-    <p class="pet-sub">${sp.emoji} ${sp.name} · 羈絆夥伴</p>
-    <div class="pet-hero ${happy?'happy':''}" style="font-size:0;line-height:0;"><img src="Frog.jpg" alt="海水蛙" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.2);"></div>
+  const tab = petPanelTab || 'partner';
+  const inv = islandPet.inventory || {};
+  const sk = islandPet.skills || { atk:0, def:0, support:0, explore:0 };
+  const pts = islandPet.skillPoints||0;
+
+  const partnerHTML = `
+    <div class="pet-hero ${happy?'happy':''}" style="${islandPet.species==='seafrog'?'font-size:0;line-height:0;':''}">${islandPet.species==='seafrog' ? `<img src="Frog.jpg" alt="海水蛙" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid rgba(255,255,255,.9);box-shadow:0 6px 16px rgba(0,0,0,.2);">` : sp.emoji}</div>
     <div class="pet-speech">${escapeHtml(petSpeech(islandPet))}</div>
-    <div class="pet-meta">強度 <b>${pw.power}</b> · Lv. ${lv} · 羈絆 ${islandPet.bond||0}</div>
-    <p class="pet-sub" style="margin:0 0 8px">錯題 ${pw.mistakeCount} 題（+${pw.mistakeCount*2}）· 複習 ${pw.reviewTotal} 次（+${pw.reviewTotal}）· 養成 +${pw.expBonus}</p>
+    <div class="pet-meta">${pw.evo.badge} <b>${pw.evo.label}</b> · 強度 <b>${pw.power}</b> · Lv. ${lv}（${expNow}/80）· 羈絆 ${islandPet.bond||0}</div>
+    <p class="pet-sub" style="margin:0 0 8px">
+      已複習錯題 ${pw.reviewedMistakes||0} · 複習 ${pw.reviewTotal||0} 次 · 精熟 ${pw.masteredMistakes||0}
+      · 單字階段 ${pw.vocabStages||0}
+    </p>
     <div class="pet-bars">
       <div class="pet-bar-row"><span class="label">飽食</span><div class="pet-bar-track hunger"><i style="width:${islandPet.hunger||0}%"></i></div><span>${islandPet.hunger||0}</span></div>
       <div class="pet-bar-row"><span class="label">心情</span><div class="pet-bar-track mood"><i style="width:${islandPet.mood||0}%"></i></div><span>${islandPet.mood||0}</span></div>
       <div class="pet-bar-row"><span class="label">羈絆</span><div class="pet-bar-track bond"><i style="width:${islandPet.bond||0}%"></i></div><span>${islandPet.bond||0}</span></div>
+      <div class="pet-bar-row"><span class="label">EXP</span><div class="pet-bar-track bond"><i style="width:${Math.round(expNow/80*100)}%"></i></div><span>${expNow}/80</span></div>
     </div>
     <div class="pet-actions">
       <button type="button" class="primary" id="petFeedBtn">🍖 餵食</button>
@@ -6143,9 +6758,135 @@ function renderPetPanel(happy){
       <input type="text" id="petRenameInput" maxlength="10" value="${escapeHtml(islandPet.name)}">
       <button type="button" class="primary" id="petRenameSave">儲存</button>
     </div>
+  `;
+
+  const bagHTML = `
+    <p class="pet-sub">完成火山答對、每日任務有機會掉落道具</p>
+    <div class="pet-inv-grid">
+      ${Object.values(PET_ITEMS).map(it=>{
+        const c = Number(inv[it.id])||0;
+        return `<div class="pet-inv-item">
+          <div class="ii">${it.icon}</div>
+          <div class="in">${escapeHtml(it.name)}</div>
+          <div class="ic">×${c}</div>
+          <div style="color:#6A8A82;font-size:11px;margin-top:2px;">${escapeHtml(it.desc)}</div>
+          <button type="button" data-use-item="${it.id}" ${c<=0?'disabled':''}>使用</button>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  const skillHTML = `
+    <p class="pet-sub">可用技能點：<b>${pts}</b>（每升 5 級 +1）· 攻擊會提高對戰強度</p>
+    ${[
+      ['atk','⚔️ 攻擊','提升強度較多'],
+      ['def','🛡️ 防禦','穩健成長'],
+      ['support','📗 輔助','學習向'],
+      ['explore','🧭 探索','冒險向'],
+    ].map(([k,label,tip])=>`
+      <div class="pet-skill-row">
+        <span class="sk-name">${label}</span>
+        <span class="sk-val">${sk[k]||0}</span>
+        <button type="button" data-skill="${k}" ${pts<=0?'disabled':''}>＋</button>
+        <span style="color:#6A8A82;font-size:11px;">${tip}</span>
+      </div>
+    `).join('')}
+    <p class="pet-sub" style="margin-top:10px;">目前技能加成：+${pw.skillBonus||0} 強度</p>
+  `;
+
+  ensurePetAdventure();
+  const adv = islandPet.adventure || {};
+  const coolLeft = Math.max(0, 8*60*1000 - (Date.now() - (adv.lastExploreAt||0)));
+  const coolMin = Math.ceil(coolLeft/60000);
+  const adventureHTML = `
+    <p class="pet-sub">探險消耗飽食／心情，冷卻 8 分鐘 · 探索技能提高 EXP</p>
+    <div class="pet-inv-grid">
+      ${PET_EXPLORE_ZONES.map(z=>{
+        const locked = lv < z.minLv;
+        return `<div class="pet-inv-item" style="${locked?'opacity:.55':''}">
+          <div class="ii">${z.icon}</div>
+          <div class="in">${escapeHtml(z.name)}</div>
+          <div class="ic">${locked ? 'Lv.'+z.minLv+' 解鎖' : 'EXP +'+z.exp}</div>
+          <div style="color:#6A8A82;font-size:11px;margin-top:2px;">飽食 -${z.costHunger}</div>
+          <button type="button" data-explore="${z.id}" ${locked || coolLeft>0 ? 'disabled' : ''}>${coolLeft>0?'冷卻中':'出發'}</button>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="pet-actions" style="margin-top:10px;">
+      <button type="button" class="primary" id="petTrialBtn" ${adv.trialDone?'disabled':''}>
+        ${adv.trialDone ? '✅ 今日試煉已完成' : '⚔️ 每日試煉'}
+      </button>
+    </div>
+    ${coolLeft>0 ? `<p class="pet-sub">探險冷卻約 ${coolMin} 分鐘</p>` : ''}
+    ${(adv.exploreLog&&adv.exploreLog.length) ? `
+      <p class="pet-sub" style="text-align:left;margin-top:8px;">最近紀錄</p>
+      <div style="text-align:left;font-size:11.5px;color:#4A6A62;max-height:90px;overflow:auto;">
+        ${adv.exploreLog.map(l=>`<div style="margin:3px 0;">${escapeHtml(l)}</div>`).join('')}
+      </div>
+    ` : ''}
+  `;
+
+  ensurePetMeta();
+  checkPetUnlocks(true);
+  const theme = PET_HOUSE_THEMES.find(t=>t.id===(islandPet.houseTheme||'default')) || PET_HOUSE_THEMES[0];
+  const houseHTML = `
+    <div class="pet-house-preview ${theme.dark?'dark':''}" style="background:${theme.bg}">
+      <div class="ph-emoji">${sp.emoji}</div>
+      <div style="font-family:'Fraunces',serif;font-size:15px;margin-top:4px;">${escapeHtml(islandPet.name)} 的家</div>
+      <div style="font-size:12px;opacity:.85;margin-top:2px;">${theme.icon} ${escapeHtml(theme.name)} · ${pw.evo.label}</div>
+    </div>
+    <p class="pet-sub">小屋主題</p>
+    <div class="pet-theme-row">
+      ${PET_HOUSE_THEMES.map(t=>{
+        const needLv = (t.id==='lava'||t.id==='star');
+        const locked = needLv && lv < 10;
+        return `<div class="pet-theme-card ${t.id===theme.id?'active':''} ${locked?'locked':''}" data-theme="${t.id}" style="${locked?'opacity:.5;cursor:default':''}">
+          <div style="font-size:22px;">${t.icon}</div>
+          <div class="dn">${escapeHtml(t.name)}</div>
+          <div class="dd">${locked?'Lv.10 解鎖':'點擊套用'}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <p class="pet-sub" style="margin-top:12px;">圖鑑 · 點擊已解鎖可出戰</p>
+    <div class="pet-dex-grid">
+      ${PET_SPECIES.map(s=>{
+        const unlocked = isPetUnlocked(s.id);
+        const active = islandPet.species === s.id;
+        const rule = s.unlockRule;
+        const prog = !unlocked && rule ? (
+          rule.type==='level' ? `Lv.${lv}/${rule.level}` :
+          rule.type==='bond' ? `羈絆 ${islandPet.bond||0}/${rule.bond}` :
+          rule.type==='trial' ? `試煉 ${islandPet.trialWins||0}/${rule.count}` :
+          rule.type==='explore' ? `探險 ${(islandPet.exploreCounts&&islandPet.exploreCounts[rule.zone])||0}/${rule.count}` : ''
+        ) : '';
+        return `<div class="pet-dex-card ${unlocked?'':'locked'} ${active?'active':''}" ${unlocked?`data-switch-pet="${s.id}"`:''}>
+          <div class="de">${unlocked ? s.emoji : '🔒'}</div>
+          <div class="dn">${escapeHtml(s.name)}</div>
+          <div class="dd">${unlocked ? (active ? '出戰中' : s.desc) : (rule ? rule.label : '')}</div>
+          ${prog ? `<div class="dd">${prog}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  panel.innerHTML = `
+    <h2>🐾 ${escapeHtml(islandPet.name)}</h2>
+    <p class="pet-sub">${sp.emoji} ${sp.name} · ${pw.evo.label}</p>
+    <div class="pet-tabs">
+      <button type="button" data-ptab="partner" class="${tab==='partner'?'active':''}">夥伴</button>
+      <button type="button" data-ptab="bag" class="${tab==='bag'?'active':''}">背包</button>
+      <button type="button" data-ptab="skill" class="${tab==='skill'?'active':''}">技能${pts?`(${pts})`:''}</button>
+      <button type="button" data-ptab="adventure" class="${tab==='adventure'?'active':''}">冒險</button>
+      <button type="button" data-ptab="house" class="${tab==='house'?'active':''}">小屋</button>
+    </div>
+    ${tab==='partner' ? partnerHTML : tab==='bag' ? bagHTML : tab==='skill' ? skillHTML : tab==='adventure' ? adventureHTML : houseHTML}
+    <p class="pet-sub">飽食／心情會隨時間下降（約每小時）；探險、玩耍也會消耗飽食</p>
     <p class="pet-sub">完成主線、火山試煉、答對題目都會讓夥伴成長</p>
     <button type="button" class="pet-close-btn" id="petCloseBtn">關閉</button>
   `;
+  document.querySelectorAll('#petPanel [data-ptab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ petPanelTab = btn.dataset.ptab; renderPetPanel(); });
+  });
   document.getElementById('petFeedBtn')?.addEventListener('click', feedPet);
   document.getElementById('petPlayBtn')?.addEventListener('click', playWithPet);
   document.getElementById('petRenameBtn')?.addEventListener('click', ()=>{
@@ -6155,9 +6896,27 @@ function renderPetPanel(happy){
     const v = document.getElementById('petRenameInput')?.value?.trim();
     if(v){ islandPet.name = v; savePet(); renderIslandPet(); renderPetPanel(); }
   });
+  document.querySelectorAll('#petPanel [data-use-item]').forEach(btn=>{
+    btn.addEventListener('click', ()=> usePetItem(btn.dataset.useItem));
+  });
+  document.querySelectorAll('#petPanel [data-skill]').forEach(btn=>{
+    btn.addEventListener('click', ()=> allocatePetSkill(btn.dataset.skill));
+  });
+  document.querySelectorAll('#petPanel [data-explore]').forEach(btn=>{
+    btn.addEventListener('click', ()=> startPetExplore(btn.dataset.explore));
+  });
+  document.getElementById('petTrialBtn')?.addEventListener('click', startPetDailyTrial);
+  document.querySelectorAll('#petPanel [data-theme]').forEach(el=>{
+    el.addEventListener('click', ()=> setPetHouseTheme(el.dataset.theme));
+  });
+  document.querySelectorAll('#petPanel [data-switch-pet]').forEach(el=>{
+    el.addEventListener('click', ()=> switchActivePet(el.dataset.switchPet));
+  });
   document.getElementById('petCloseBtn')?.addEventListener('click', closePetPanel);
 }
 function openPetPanel(){
+  loadPet();
+  applyPetDecay(true);
   renderPetPanel();
   document.getElementById('petOverlay')?.classList.remove('hidden');
 }
@@ -6190,259 +6949,6 @@ function showIslandHome(){
 }
 
 
-/* ---------------- 考卷驛站：考卷登記 ---------------- */
-const EXAM_LEVELS = [
-  { id:'elementary', label:'國小' },
-  { id:'junior', label:'國中' },
-];
-const EXAM_GRADES_ELE = ['一年級','二年級','三年級','四年級','五年級','六年級'];
-const EXAM_GRADES_JUN = ['七年級','八年級','九年級'];
-const EXAM_SEMESTERS = ['上學期','下學期'];
-const EXAM_SUBJECTS = ['國文','英語','數學','自然','社會','健康與體育','藝術','綜合活動','科技','其他'];
-const EXAM_ROUNDS = ['第一次段考','第二次段考','第三次段考','期末考','小考','模擬考','其他'];
-
-function examStorageKey(){
-  const uid = currentUser ? (currentUser.id || 'guest') : 'guest';
-  return 'exams:' + uid;
-}
-function loadExams(){
-  try{
-    const raw = localStorage.getItem(examStorageKey());
-    exams = raw ? JSON.parse(raw) : [];
-    if(!Array.isArray(exams)) exams = [];
-  }catch(e){ exams = []; }
-}
-function saveExams(){
-  try{ localStorage.setItem(examStorageKey(), JSON.stringify(exams)); }
-  catch(e){ console.error('儲存考卷失敗', e); }
-}
-function currentSchoolYearOptions(){
-  // 民國學年度，以現在年份推算前後幾年
-  const roc = new Date().getFullYear() - 1911;
-  const years = [];
-  for(let y = roc + 1; y >= roc - 6; y--) years.push(String(y));
-  return years;
-}
-function gradesForLevel(level){
-  return level === 'elementary' ? EXAM_GRADES_ELE : EXAM_GRADES_JUN;
-}
-function examDisplayTitle(e){
-  return `${e.subject} · ${e.round}`;
-}
-function renderExamsPanel(){
-  const panel = document.getElementById('examsPanel');
-  if(!panel) return;
-  loadExams();
-  let list = exams.slice().sort((a,b)=>{
-    const ya = Number(b.school_year)||0, yb = Number(a.school_year)||0;
-    if(ya !== yb) return ya - yb;
-    return (b.created_at||'').localeCompare(a.created_at||'');
-  });
-  if(examFilterYear !== 'all') list = list.filter(e=>String(e.school_year)===String(examFilterYear));
-  if(examFilterSubject !== 'all') list = list.filter(e=>e.subject===examFilterSubject);
-  const years = [...new Set(exams.map(e=>String(e.school_year)))].sort((a,b)=>Number(b)-Number(a));
-  const subjects = [...new Set(exams.map(e=>e.subject))];
-
-  panel.innerHTML = `
-    <div class="panel">
-      <div class="section-head">
-        <h2>📜 考卷驛站</h2>
-        <button type="button" class="solid-btn" id="toggleExamFormBtn">${examShowForm ? '－ 收起表單' : '＋ 登記考卷'}</button>
-      </div>
-      ${examShowForm ? examFormHTML() : ''}
-      ${exams.length ? `
-        <div class="chip-row">
-          <button type="button" class="chip ${examFilterYear==='all'?'active':''}" data-eyear="all">全部學年</button>
-          ${years.map(y=>`<button type="button" class="chip ${examFilterYear===y?'active':''}" data-eyear="${escapeHtml(y)}">${escapeHtml(y)} 學年</button>`).join('')}
-        </div>
-        <div class="chip-row">
-          <button type="button" class="chip ${examFilterSubject==='all'?'active':''}" data-esub="all">全部科目</button>
-          ${subjects.map(s=>`<button type="button" class="chip ${examFilterSubject===s?'active':''}" data-esub="${escapeHtml(s)}">${escapeHtml(s)}</button>`).join('')}
-        </div>
-      ` : ''}
-      ${list.length === 0 ? `
-        <div class="empty">
-          <h2>${exams.length ? '這個篩選下沒有考卷' : '還沒有登記考卷'}</h2>
-          <p>按上方「＋ 登記考卷」，選擇國中／國小、學年度、年級、學期、科目與段考次。</p>
-        </div>
-      ` : list.map(examCardHTML).join('')}
-    </div>
-  `;
-  bindExamsPanelEvents();
-}
-function examFormHTML(){
-  const years = currentSchoolYearOptions();
-  const defaultYear = years[1] || years[0];
-  return `
-    <form class="vocab-form exam-form" id="examForm">
-      ${examFormError ? `<div class="vocab-form-error">${escapeHtml(examFormError)}</div>` : ''}
-      <div class="row2">
-        <div class="field">
-          <label>國中／國小</label>
-          <select id="exLevel">
-            ${EXAM_LEVELS.map(l=>`<option value="${l.id}">${l.label}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>學年度（民國）</label>
-          <select id="exYear">
-            ${years.map(y=>`<option value="${y}" ${y===defaultYear?'selected':''}>${y} 學年度</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <div class="row3">
-        <div class="field">
-          <label>年級</label>
-          <select id="exGrade">
-            ${gradesForLevel('junior').map(g=>`<option value="${g}">${g}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>學期</label>
-          <select id="exSemester">
-            ${EXAM_SEMESTERS.map(s=>`<option value="${s}">${s}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>段考次</label>
-          <select id="exRound">
-            ${EXAM_ROUNDS.map(r=>`<option value="${r}">${r}</option>`).join('')}
-          </select>
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>科目</label>
-          <select id="exSubject">
-            ${EXAM_SUBJECTS.map(s=>`<option value="${s}">${s}</option>`).join('')}
-          </select>
-        </div>
-        <div class="field">
-          <label>考試日期（選填）</label>
-          <input type="date" id="exDate">
-        </div>
-      </div>
-      <div class="row2">
-        <div class="field">
-          <label>得分（選填）</label>
-          <input type="number" id="exScore" min="0" max="100" step="0.5" placeholder="例如 88">
-        </div>
-        <div class="field">
-          <label>滿分（選填）</label>
-          <input type="number" id="exFull" min="1" max="100" step="1" value="100" placeholder="100">
-        </div>
-      </div>
-      <div class="field">
-        <label>備註（選填）</label>
-        <input type="text" id="exNote" placeholder="例如：第 3～5 課、需訂正念法">
-      </div>
-      <div class="mistake-form-actions">
-        <button type="button" class="ghost-btn" id="cancelExamFormBtn">取消</button>
-        <button type="submit" class="solid-btn">登記考卷</button>
-      </div>
-    </form>
-  `;
-}
-function examCardHTML(e){
-  const levelLabel = (EXAM_LEVELS.find(l=>l.id===e.level)||{}).label || e.level || '';
-  const scoreHtml = (e.score !== null && e.score !== '' && e.score !== undefined)
-    ? `<div class="exam-score">${escapeHtml(String(e.score))}${e.full_score ? ' / '+escapeHtml(String(e.full_score)) : ' 分'}</div>`
-    : '';
-  return `
-    <div class="exam-card" data-id="${escapeHtml(e.id)}">
-      <div class="exam-title">${escapeHtml(examDisplayTitle(e))}</div>
-      <div class="exam-meta">
-        <span>${escapeHtml(levelLabel)}</span>
-        <span>${escapeHtml(String(e.school_year))} 學年</span>
-        <span>${escapeHtml(e.grade||'')}</span>
-        <span>${escapeHtml(e.semester||'')}</span>
-        <span>${escapeHtml(e.round||'')}</span>
-        ${e.exam_date ? `<span>${escapeHtml(e.exam_date)}</span>` : ''}
-      </div>
-      ${scoreHtml}
-      ${e.note ? `<p style="margin:8px 0 0;font-size:13px;color:#5A4A38;">${escapeHtml(e.note)}</p>` : ''}
-      <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-        <button type="button" class="ghost-btn exam-del" data-id="${escapeHtml(e.id)}" style="color:var(--danger);border-color:var(--danger);padding:4px 10px;font-size:12px;">刪除</button>
-      </div>
-    </div>
-  `;
-}
-function bindExamsPanelEvents(){
-  document.getElementById('toggleExamFormBtn')?.addEventListener('click', ()=>{
-    examShowForm = !examShowForm;
-    examFormError = '';
-    renderExamsPanel();
-  });
-  document.getElementById('cancelExamFormBtn')?.addEventListener('click', ()=>{
-    examShowForm = false;
-    examFormError = '';
-    renderExamsPanel();
-  });
-  const levelSel = document.getElementById('exLevel');
-  const gradeSel = document.getElementById('exGrade');
-  if(levelSel && gradeSel){
-    const syncGrades = ()=>{
-      const grades = gradesForLevel(levelSel.value);
-      gradeSel.innerHTML = grades.map(g=>`<option value="${g}">${g}</option>`).join('');
-    };
-    levelSel.addEventListener('change', syncGrades);
-    // 預設國中 → 七年級已在 form；若改國小要同步
-  }
-  document.getElementById('examForm')?.addEventListener('submit', (ev)=>{
-    ev.preventDefault();
-    submitExamForm();
-  });
-  document.querySelectorAll('#examsPanel [data-eyear]').forEach(el=>{
-    el.addEventListener('click', ()=>{ examFilterYear = el.dataset.eyear; renderExamsPanel(); });
-  });
-  document.querySelectorAll('#examsPanel [data-esub]').forEach(el=>{
-    el.addEventListener('click', ()=>{ examFilterSubject = el.dataset.esub; renderExamsPanel(); });
-  });
-  document.querySelectorAll('#examsPanel .exam-del').forEach(el=>{
-    el.addEventListener('click', ()=>{
-      if(!confirm('確定刪除這份考卷登記？')) return;
-      exams = exams.filter(x=>x.id !== el.dataset.id);
-      saveExams();
-      renderExamsPanel();
-    });
-  });
-}
-function submitExamForm(){
-  examFormError = '';
-  const level = document.getElementById('exLevel')?.value;
-  const school_year = document.getElementById('exYear')?.value;
-  const grade = document.getElementById('exGrade')?.value;
-  const semester = document.getElementById('exSemester')?.value;
-  const subject = document.getElementById('exSubject')?.value;
-  const round = document.getElementById('exRound')?.value;
-  const exam_date = document.getElementById('exDate')?.value || '';
-  const scoreRaw = document.getElementById('exScore')?.value;
-  const fullRaw = document.getElementById('exFull')?.value;
-  const note = (document.getElementById('exNote')?.value || '').trim();
-  if(!level || !school_year || !grade || !semester || !subject || !round){
-    examFormError = '請完整選擇國中／國小、學年度、年級、學期、科目與段考次';
-    renderExamsPanel();
-    return;
-  }
-  const score = scoreRaw === '' || scoreRaw === undefined ? null : Number(scoreRaw);
-  const full_score = fullRaw === '' || fullRaw === undefined ? null : Number(fullRaw);
-  const entry = {
-    id: (window.crypto && window.crypto.randomUUID) ? window.crypto.randomUUID() : ('ex-'+Date.now()),
-    level, school_year, grade, semester, subject, round,
-    exam_date, score, full_score, note,
-    created_at: new Date().toISOString(),
-    user_id: currentUser ? currentUser.id : 'guest'
-  };
-  exams.unshift(entry);
-  saveExams();
-  examShowForm = false;
-  examFormError = '';
-  renderExamsPanel();
-  if(typeof showDailyToast === 'function'){
-    showDailyToast({ icon:'📜', title:'考卷已登記', body: `${subject} · ${round}` });
-  }
-}
-
 function switchSection(section){
   if(!section || section === 'island'){
     showIslandHome();
@@ -6466,13 +6972,15 @@ function switchSection(section){
   document.getElementById('dailyPanel').classList.toggle('hidden', section !== 'daily');
   document.getElementById('vocabPanel').classList.toggle('hidden', section !== 'vocab');
   document.getElementById('studyPanel').classList.toggle('hidden', section !== 'study');
-  document.getElementById('examsPanel')?.classList.toggle('hidden', section !== 'exams');
+  document.getElementById('cubePanel').classList.toggle('hidden', section !== 'cube');
+  document.getElementById('resourcesPanel').classList.toggle('hidden', section !== 'resources');
   if(section === 'mistakes'){ mistakeShowForm = false; renderMistakesPanel(); }
   if(section === 'review'){ reviewSession = null; renderReviewPanel(); }
   if(section === 'daily'){ renderDailyPanel(); }
   if(section === 'vocab'){ vocabShowForm = false; vocabShowQuizSetup = false; vocabQuizSession = null; vocabSelectMode = false; vocabSelectedIds = new Set(); renderVocabPanel(); }
   if(section === 'study'){ studyShowManualForm = false; studyManualError = ''; renderStudyPanel(); }
-  if(section === 'exams'){ examShowForm = false; examFormError = ''; renderExamsPanel(); }
+  if(section === 'cube'){ renderCubePanel(); }
+  if(section === 'resources'){ renderResourcesPanel(); }
 }
 
 /* ---------------- 錯題本：整理 ---------------- */
@@ -7447,12 +7955,14 @@ async function revealReviewAnswer(){
     reviewSession.combo = (reviewSession.combo||0) + 1;
     reviewSession.maxCombo = Math.max(reviewSession.maxCombo||0, reviewSession.combo);
     playCorrectSound(reviewSession.combo);
+    if(typeof tryPetLoot==='function') tryPetLoot('review_correct');
     const petBonus = (typeof petPower === 'function') ? Math.floor(petPower().power / 20) : 0;
     const dmg = 14 + (reviewSession.combo * 4) + petBonus;
     reviewSession.bossHp = Math.max(0, (reviewSession.bossHp||0) - dmg);
     reviewSession.bossRage = Math.max(0, (reviewSession.bossRage||0) - 8);
     if(reviewSession.bossHp <= 0){
       reviewSession.battleLog = `💥 你造成 ${dmg} 傷害！${reviewSession.bossName} 被擊倒了！`;
+      if(typeof tryPetLoot==='function') tryPetLoot('boss_win');
       reviewSession.battleOver = true;
       reviewSession.battleWon = true;
     }else{
@@ -7664,7 +8174,9 @@ function render(){
               <span class="num">已寫 <b>${t}</b> / ${tg} 頁</span>
               ${pageGridHTML(b.id, tg, color, 'compact')}
               <span class="num">完成 <b>${p}%</b></span>
+              ${b.deadline ? `<span class="deadline-note ${b.deadline < todayStr() && p < 100 ? 'overdue' : ''}">預計完成 ${b.deadline}</span>` : ''}
             ` : `<span class="no-target">已寫 ${t} 頁・尚未設目標</span>`}
+            ${b.deadline ? `<span class="deadline-note ${b.deadline < todayStr() ? 'overdue' : ''}">預計完成 ${b.deadline}</span>` : ''}
           </button>`;
         }).join('')}
       </div>
@@ -7692,6 +8204,8 @@ function render(){
           <div class="target-edit">
             目標頁數
             <input type="number" min="0" id="targetInput" value="${target||''}" placeholder="未設定">
+            <label for="deadlineInput">完成日期</label>
+            <input type="date" id="deadlineInput" value="${active.deadline||''}" aria-label="預計完成日期">
             <button class="pause-book ${isBookPaused(active.id)?'is-paused':''}" id="pauseBookBtn">${isBookPaused(active.id) ? '▶ 恢復排入每日任務' : '⏸ 暫停排入每日任務'}</button>
             <button class="delete-book" id="delBookBtn">刪除此書</button>
           </div>
@@ -7760,7 +8274,13 @@ function render(){
     active.target = val;
     render();
   });
-  document.getElementById('pauseBookBtn').addEventListener('click', ()=>{
+  document.getElementById('deadlineInput').addEventListener('change', async (e)=>{
+    const val = e.target.value || null;
+    const { error } = await db.from('books').update({ deadline: val }).eq('id', active.id);
+    if(error){ alert('更新失敗：' + error.message + '。請先在 Supabase 執行附上的資料庫更新 SQL。'); return; }
+    active.deadline = val;
+    render();
+  });  document.getElementById('pauseBookBtn').addEventListener('click', ()=>{
     toggleBookPaused(active.id);
     render();
   });
@@ -7984,6 +8504,7 @@ async function init(){
     document.addEventListener('webkitfullscreenchange', updateFsBtn);
   }
   document.getElementById('avatarBtn').addEventListener('click', openProfileModal);
+  document.addEventListener('keydown', handleCubeKeydown);
 
   // 冒險者資訊選單
   const fab = document.getElementById('adventurerFab');
