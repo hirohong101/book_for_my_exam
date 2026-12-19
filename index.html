@@ -1245,6 +1245,7 @@ body:has(.app-shell.mode-island) .adventurer-fab{ display:inline-flex; }
 .resource-row .meta,.leaderboard-row .meta{min-width:0}.resource-row .meta b,.leaderboard-row .meta b{display:block}.resource-row small,.leaderboard-row small{color:var(--ink-soft)}
 .resource-row a,.resource-row button{color:var(--ledger-green);font-weight:600;white-space:nowrap}.resource-row button{border:0;background:none;text-decoration:underline;cursor:pointer}
 .leaderboard-row .rank{font:700 14px 'JetBrains Mono',monospace;color:var(--brass);min-width:34px}
+.cube-delete{border:0;background:none;color:var(--danger);font:12px 'Inter',sans-serif;text-decoration:underline;cursor:pointer}
 .shared-empty{padding:22px;text-align:center;color:var(--ink-soft);background:var(--ledger-green-soft);border-radius:7px}
 @media(max-width:560px){.shared-panel{padding:17px 14px}.shared-form{grid-template-columns:1fr}.shared-form .wide{grid-column:auto}.cube-scramble{font-size:16px}.resource-row{align-items:flex-start}}
 
@@ -3832,6 +3833,7 @@ async function cubeAction(){
     if(cubeInspectionMs>=17000){ await saveCubeAttempt(null,'dnf',cubeInspectionMs); return; }
     cubeInspectionPenalty=cubeInspectionMs>=15000?'plus2':'none';
     clearCubeInterval(); cubeState='solving'; cubeSolveStart=performance.now();
+    cubeTimerInterval=setInterval(cubeTimerTick,25); cubeTimerTick();
     const display=document.getElementById('cubeTimerDisplay'); if(display){display.classList.remove('inspect','overdue');display.textContent='0.00';}
   }else if(cubeState==='solving'){
     const ms=Math.round(performance.now()-cubeSolveStart);
@@ -3863,7 +3865,8 @@ async function loadCubeLeaderboard(){
 function renderCubeLeaderboard(){
   const list=document.getElementById('cubeLeaderboard'); if(!list) return;
   const rows=cubeLeaderboard.slice().sort((a,b)=>cubeFinalMs(a)-cubeFinalMs(b)).slice(0,30);
-  list.innerHTML=rows.length?rows.map((r,i)=>`<div class="leaderboard-row"><span class="rank">#${i+1}</span><span class="meta"><b>${escapeHtml(r.display_name||'魔方玩家')}</b><small>${new Date(r.created_at).toLocaleDateString('zh-TW')} · ${r.penalty==='plus2'?'+2 秒':''}</small></span><b>${cubeTimeLabel(cubeFinalMs(r))}</b></div>`).join(''):'<div class="shared-empty">還沒有成績，完成第一轉就會登上排行榜！</div>';
+  list.innerHTML=rows.length?rows.map((r,i)=>`<div class="leaderboard-row"><span class="rank">#${i+1}</span><span class="meta"><b>${escapeHtml(r.display_name||'魔方玩家')}</b><small>${new Date(r.created_at).toLocaleDateString('zh-TW')} · ${r.penalty==='plus2'?'+2 秒':''}</small></span><b>${cubeTimeLabel(cubeFinalMs(r))}</b>${r.user_id===currentUser?.id?`<button type="button" class="cube-delete" data-id="${escapeHtml(r.id)}">刪除</button>`:''}</div>`).join(''):'<div class="shared-empty">還沒有成績，完成第一轉就會登上排行榜！</div>';
+  list.querySelectorAll('.cube-delete').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('確定刪除這筆自己的魔方成績？'))return;const {error}=await db.from('cube_solves').delete().eq('id',btn.dataset.id);if(error){alert('刪除成績失敗：'+error.message);return;}cubeLeaderboard=cubeLeaderboard.filter(r=>r.id!==btn.dataset.id);renderCubeLeaderboard();}));
 }
 function renderCubePanel(){
   const panel=document.getElementById('cubePanel'); if(!panel) return;
