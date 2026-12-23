@@ -1243,6 +1243,7 @@ body:has(.app-shell.mode-island) .adventurer-fab{ display:inline-flex; }
 .resource-list,.leaderboard-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .resource-filter{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:var(--ink-soft);font-size:13px}.resource-filter select{font:14px 'Inter',sans-serif;padding:8px;border:1px solid var(--card-border);border-radius:5px;background:#fff;color:var(--ink)}
 .resource-row,.leaderboard-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;background:#fff;border:1px solid var(--card-border);border-radius:7px}
+.resource-row{display:grid;grid-template-columns:minmax(0,1fr) 160px;align-items:center}.resource-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:160px}.resource-actions a{display:inline-block;width:108px;text-align:right}.resource-actions .resource-delete{width:40px;text-align:right}
 .resource-row .meta,.leaderboard-row .meta{min-width:0}.resource-row .meta b,.leaderboard-row .meta b{display:block}.resource-row small,.leaderboard-row small{color:var(--ink-soft)}
 .resource-row a,.resource-row button{color:var(--ledger-green);font-weight:600;white-space:nowrap}.resource-row button{border:0;background:none;text-decoration:underline;cursor:pointer}
 .leaderboard-row .rank{font:700 14px 'JetBrains Mono',monospace;color:var(--brass);min-width:34px}
@@ -3911,7 +3912,7 @@ function resourceRowsHTML(){
   const visible=resourceSubjectFilter==='全部'?reviewResources:reviewResources.filter(r=>r.subject===resourceSubjectFilter);
   const sorted=visible.slice().sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'zh-Hant',{numeric:true,sensitivity:'base'}));
   if(!sorted.length)return reviewResources.length?'<div class="shared-empty">這個科目目前還沒有分享資料。</div>':'<div class="shared-empty">目前還沒有分享資料，之後新增的各科資料會出現在這裡。</div>';
-  return sorted.map(r=>`<article class="resource-row"><div class="meta"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.subject)}</small></div>${r.object_path?`<a href="#" class="resource-download" data-path="${escapeHtml(r.object_path)}">下載檔案</a>`:`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>`}${siteAdmin?`<button class="resource-delete" data-id="${escapeHtml(r.id)}" data-path="${escapeHtml(r.object_path||'')}">刪除</button>`:''}</article>`).join('');
+  return sorted.map(r=>`<article class="resource-row"><div class="meta"><b>${escapeHtml(r.title)}</b><small>${escapeHtml(r.subject)}</small></div><div class="resource-actions">${r.object_path?`<a href="#" class="resource-download" data-path="${escapeHtml(r.object_path)}">下載檔案</a>`:`<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>`}${siteAdmin?`<button class="resource-delete" data-id="${escapeHtml(r.id)}" data-path="${escapeHtml(r.object_path||'')}">刪除</button>`:''}</div></article>`).join('');
 }
 async function renderResourcesPanel(){
   const panel=document.getElementById('resourcesPanel');if(!panel)return;
