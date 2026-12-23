@@ -3905,7 +3905,8 @@ async function refreshSiteAdmin(){
   return siteAdmin;
 }
 async function loadReviewResources(){
-  const {data,error}=await db.from('review_resources').select('*').order('created_at',{ascending:false});
+  const resourceDb=isGuestMode?supabase:db;
+  const {data,error}=await resourceDb.from('review_resources').select('*').order('created_at',{ascending:false});
   if(error){console.error('讀取複習資料失敗',error);reviewResources=[];}else reviewResources=data||[];
 }
 function resourceRowsHTML(){
@@ -3919,10 +3920,10 @@ async function renderResourcesPanel(){
   await refreshSiteAdmin();await loadReviewResources();
   const subjects=['全部','國文','英文','數學','自然','社會','其他'];
   panel.innerHTML=`<section class="shared-panel"><div class="section-head"><h2>🔗 複習島鏈</h2></div><p class="shared-subtitle">同學登入後都能查看分享的複習資料。請只分享適合班級共用、且你有權分享的內容。</p>
-    ${siteAdmin?`<form class="shared-form" id="resourceForm"><label>科目<select id="resourceSubject">${subjects.slice(1).map(s=>`<option>${s}</option>`).join('')}</select></label><label>資料名稱<input id="resourceTitle" maxlength="100" required placeholder="例如：二次函數重點整理"></label><label class="wide">簡短說明<input id="resourceDescription" maxlength="240" placeholder="章節或內容說明（選填）"></label><label>上傳檔案（PDF、Word、簡報或圖片）<input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"></label><label>或貼上外部連結<input id="resourceUrl" type="url" placeholder="https://..."></label><div class="wide"><button type="submit">新增分享資料</button><small>檔案上限 30 MB；可以上傳檔案或貼連結，擇一即可。</small></div></form>`:`<p class="cube-help">${isGuestMode?'訪客模式無法讀取同學共用資料，請登入帳號查看。':'資料由管理者新增，所有登入同學都可以查看。'}</p>`}
+    ${siteAdmin?`<form class="shared-form" id="resourceForm"><label>科目<select id="resourceSubject">${subjects.slice(1).map(s=>`<option>${s}</option>`).join('')}</select></label><label>資料名稱<input id="resourceTitle" maxlength="100" required placeholder="例如：二次函數重點整理"></label><label class="wide">簡短說明<input id="resourceDescription" maxlength="240" placeholder="章節或內容說明（選填）"></label><label>上傳檔案（PDF、Word、簡報或圖片）<input id="resourceFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg"></label><label>或貼上外部連結<input id="resourceUrl" type="url" placeholder="https://..."></label><div class="wide"><button type="submit">新增分享資料</button><small>檔案上限 30 MB；可以上傳檔案或貼連結，擇一即可。</small></div></form>`:`<p class="cube-help">${isGuestMode?'訪客也可以查看共用資料。':'資料由管理者新增，登入同學都可以查看。'}</p>`}
     <label class="resource-filter">依科目查看 <select id="resourceFilter">${subjects.map(s=>`<option ${s===resourceSubjectFilter?'selected':''}>${s}</option>`).join('')}</select></label><div id="resourceList" class="resource-list">${resourceRowsHTML()}</div></section>`;
   const filter=document.getElementById('resourceFilter');if(filter)filter.addEventListener('change',e=>{resourceSubjectFilter=e.target.value;renderResourcesPanel();});
-  panel.querySelectorAll('.resource-download').forEach(a=>a.addEventListener('click',async e=>{e.preventDefault();const {data,error}=await db.storage.from(REVIEW_BUCKET).createSignedUrl(a.dataset.path,1800);if(error){alert('取得下載連結失敗：'+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
+  panel.querySelectorAll('.resource-download').forEach(a=>a.addEventListener('click',async e=>{e.preventDefault();const storage=isGuestMode?supabase.storage:db.storage;const {data,error}=await storage.from(REVIEW_BUCKET).createSignedUrl(a.dataset.path,1800);if(error){alert('取得下載連結失敗：'+error.message);return;}window.open(data.signedUrl,'_blank','noopener');}));
   panel.querySelectorAll('.resource-delete').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('確定刪除這份分享資料？'))return;if(btn.dataset.path){const {error}=await db.storage.from(REVIEW_BUCKET).remove([btn.dataset.path]);if(error){alert('檔案刪除失敗：'+error.message);return;}}const {error}=await db.from('review_resources').delete().eq('id',btn.dataset.id);if(error){alert('資料刪除失敗：'+error.message);return;}await renderResourcesPanel();}));
   const form=document.getElementById('resourceForm');if(form)form.addEventListener('submit',submitReviewResource);
 }
